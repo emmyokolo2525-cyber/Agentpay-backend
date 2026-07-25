@@ -470,6 +470,49 @@ a recognized key continue to use Express' trusted client IP. Only enable
    }
    ```
 
+## Bulk settlement
+
+`POST /api/v1/settle/bulk` drains every outstanding service accumulator for a
+single agent in one call and returns the per-service breakdown plus a combined
+total. This is useful for settlement jobs that want to avoid enumerating
+`GET /api/v1/agents/:agent/usage` first.
+
+```bash
+curl -sS -X POST "$BASE_URL/api/v1/settle/bulk" \
+  -H "Content-Type: application/json" \
+  -H "X-Request-Id: bulk-settle-1" \
+  -d '{"agent":"agent-alpha"}'
+```
+
+Expected status: `200 OK`
+
+```json
+{
+  "agent": "agent-alpha",
+  "items": [
+    {
+      "serviceId": "embedding-v1",
+      "requests": 10,
+      "priceStroops": 25,
+      "billedStroops": 250
+    }
+  ],
+  "totalBilledStroops": 250
+}
+```
+
+Key behaviors:
+
+- Returns `{ agent, items: [], totalBilledStroops: 0 }` when the agent has no
+  outstanding usage — safe to call idempotently from settlement jobs.
+- Unregistered services are settled at a zero price and their counter is drained,
+  so counters are never stranded by a missing service registration.
+- Emits one `usage.settled` event per drained service pair.
+- Obeys the standard pause guard — returns `503 service_paused` when the backend
+  is paused via `POST /api/v1/admin/pause`.
+- Accepts an `Idempotency-Key` header; repeated calls with the same key return
+  the cached first response without re-draining.
+
 ## Webhooks
 
 The backend supports outbound webhooks. When registering or updating a webhook, the `events` array must contain only strings from the known event taxonomy. The currently supported event types are:

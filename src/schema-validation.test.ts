@@ -19,6 +19,7 @@ const expectedSchemaKeys = [
   "serviceMetadataPut",
   "servicePricePatch",
   "settle",
+  "settleBulk",
   "usageRecord",
   "webhookCreate",
   "webhookPatch",
@@ -83,6 +84,12 @@ const schemaExamples: {
     valid: { agent: "agent-a", serviceId: "svc-a" },
     invalid: { agent: "agent-a" },
     invalidMessage: /agent and serviceId are required strings/,
+  },
+  {
+    name: "settleBulk",
+    valid: { agent: "agent-a" },
+    invalid: { agent: "" },
+    invalidMessage: /agent must be a non-empty string up to 256 chars/,
   },
   {
     name: "usageRecord",

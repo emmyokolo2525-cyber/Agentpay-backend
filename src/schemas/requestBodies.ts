@@ -267,6 +267,12 @@ export const requestBodySchemas = {
     agent: stringField("agent and serviceId are required strings", {}),
     serviceId: stringField("agent and serviceId are required strings", {}),
   }),
+  settleBulk: strictObjectSchema({
+    agent: stringField("agent must be a non-empty string up to 256 chars", {
+      minLength: 1,
+      maxLength: 256,
+    }),
+  }),
   usageRecord: strictObjectSchema({
     agent: agentField,
     serviceId: serviceIdField,

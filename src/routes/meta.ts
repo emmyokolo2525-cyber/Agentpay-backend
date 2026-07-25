@@ -184,7 +184,10 @@ export function createMetaRouter(): Router {
           },
         },
         "/api/v1/settle/bulk": {
-          post: { summary: "Drain all services for one agent" },
+          post: {
+            summary: "Drain all services for one agent",
+            requestBody: jsonRequestBodyRef("settleBulk"),
+          },
         },
         "/api/v1/api-keys": {
           get: { summary: "List api keys" },
