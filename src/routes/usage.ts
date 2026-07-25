@@ -268,7 +268,7 @@ export function createUsageRouter(options: UsageRouterOptions = {}): Router {
    * Drains every outstanding service for a single agent in one settlement pass.
    * Unregistered services are settled at a zero price so their counters clear.
    */
-  router.post("/api/v1/settle/bulk", idempotency, (req: Request, res: Response) => {
+  router.post("/api/v1/settle/bulk", idempotency, validateBody(requestBodySchemas.settleBulk), (req: Request, res: Response) => {
     const { agent } = req.body ?? {};
     const requestId = getRequestId(req);
     const tenantId = resolveTenantId(req);
